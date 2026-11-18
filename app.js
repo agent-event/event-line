@@ -136,8 +136,11 @@
     }
     var evOpts = I.events.map(function (e) { return '<option value="' + esc(e.id) + '"' + (v('eventId', s.eventId) === e.id ? ' selected' : '') + '>' + esc(e.label) + '</option>'; }).join('');
     if (resub && s.eventId && !I.events.some(function (e) { return e.id === s.eventId; })) evOpts = '<option value="' + esc(s.eventId) + '" selected>前回選んだ日程</option>' + evOpts;
+    var isChoice = function (q) { return q.choices && q.choices.length; };   // 選択肢がある設問はラジオボタン（台帳「設問設定」のI列）
     var qs = I.questions.map(function (q) {
       var val = v('q' + q.no, prevA[q.no]);
+      if (isChoice(q)) return '<label class="' + (q.required ? 'req' : '') + '">設問' + q.no + '</label><div class="q">' + esc(q.text) + '</div>' +
+        '<div class="radio" id="q' + q.no + '">' + q.choices.map(function (c) { return '<label><input type="radio" name="q' + q.no + '" value="' + esc(c) + '"' + (val === c ? ' checked' : '') + '>' + esc(c) + '</label>'; }).join('') + '</div>';
       return '<label class="' + (q.required ? 'req' : '') + '" for="q' + q.no + '">設問' + q.no + (q.min ? '（' + q.min + '字以上）' : '') + '</label><div class="q">' + esc(q.text) + '</div>' +
         '<textarea id="q' + q.no + '" data-min="' + q.min + '" data-max="' + q.max + '">' + esc(val) + '</textarea><div class="counter" id="c' + q.no + '"></div>';
     }).join('');
@@ -168,7 +171,10 @@
     function collect() {
       var f = {}; ids.forEach(function (k) { f[k] = document.getElementById(k).value.trim(); });
       var sx = document.querySelector('input[name=sex]:checked'); f.sex = sx ? sx.value : '';
-      f.answers = {}; I.questions.forEach(function (q) { f.answers[q.no] = document.getElementById('q' + q.no).value; });
+      f.answers = {}; I.questions.forEach(function (q) {
+        if (isChoice(q)) { var ck = document.querySelector('input[name=q' + q.no + ']:checked'); f.answers[q.no] = ck ? ck.value : ''; }
+        else f.answers[q.no] = document.getElementById('q' + q.no).value;
+      });
       f.consent = document.getElementById('consent').checked;
       return f;
     }
@@ -182,7 +188,7 @@
       el.textContent = n + '字（目安：' + q.min + '〜' + q.max + '字程度）';
       el.className = 'counter' + (n < q.min ? ' short' : (q.max && n > q.max ? ' over' : ''));
     }
-    I.questions.forEach(function (q) { count(q); document.getElementById('q' + q.no).addEventListener('input', function () { count(q); }); });
+    I.questions.forEach(function (q) { if (isChoice(q)) return; count(q); document.getElementById('q' + q.no).addEventListener('input', function () { count(q); }); });
     var timer = null;
     app.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(persist, 800); });
     app.addEventListener('change', persist);
@@ -196,6 +202,7 @@
       if (!/^[0-9\-]{10,13}$/.test(f.tel.replace(/\s/g, ''))) { e.textContent = '電話番号は半角数字で入力してください'; return; }
       for (var j = 0; j < I.questions.length; j++) {
         var q = I.questions[j];
+        if (isChoice(q)) { if (q.required && !f.answers[q.no]) { e.textContent = '設問' + q.no + 'を選んでください'; return; } continue; }
         if (q.required && chars(f.answers[q.no]) < q.min) { e.textContent = '設問' + q.no + 'は' + q.min + '字以上で入力してください（いま' + chars(f.answers[q.no]) + '字）'; document.getElementById('q' + q.no).focus(); return; }
       }
       if (!f.consent) { e.textContent = 'プライバシーポリシーへの同意が必要です'; return; }
