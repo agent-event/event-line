@@ -110,7 +110,7 @@
     friendship().then(function (ok) {
       if (ok) return next();
       show('<section class="card"><h1>はじめに友だち追加をお願いします</h1>' +
-        '<p>選考の結果やご案内は、すべて<b>株式会社エージェント イベント事務局のLINE</b>でお送りします。友だち追加がないと、結果をお届けできません。</p>' +
+        '<p>結果やご案内は、すべて<b>株式会社エージェント イベント事務局のLINE</b>でお送りします。友だち追加がないと、結果をお届けできません。</p>' +
         '<button class="btn" id="add">友だち追加する</button>' +
         '<button class="btn sub" id="re">追加しました（続ける）</button><p class="err" id="e"></p></section>');
       document.getElementById('add').onclick = function () { liff.openWindow({ url: state.init.friendUrl, external: false }); };
@@ -213,7 +213,7 @@
           if (!res.ok) { btn.disabled = false; btn.textContent = resub ? '修正して送る' : '申し込む'; e.textContent = res.error; if (res.needFriend) renderFriendThen(renderForm); return; }
           clearDraft();
           show('<section class="card center"><div class="ok">✓</div><h1>' + (resub ? '修正を受け付けました' : 'お申込みを受け付けました') + '</h1>' +
-            '<p>受付完了のご連絡を、このLINEにお送りしました。</p><p class="muted">' + (res.dr ? '続けて、LINEに届いたリンクから面談の日程をお選びください。' : '書類選考の結果は、このLINEでお知らせします。') + '</p>' + (!res.dr && !resub && T.after ? '<div class="note" style="text-align:left">' + nl(T.after) + '</div>' : '') + closeBtn() + '</section>');
+            '<p>受付完了のご連絡を、このLINEにお送りしました。</p><p class="muted">' + (res.dr ? '続けて、LINEに届いたリンクから面談の日程をお選びください。' : '結果は、このLINEでお知らせします。') + '</p>' + (!res.dr && !resub && T.after ? '<div class="note" style="text-align:left">' + nl(T.after) + '</div>' : '') + closeBtn() + '</section>');
         });
       }).catch(function (err) { btn.disabled = false; e.textContent = '送信できませんでした。通信状況をご確認のうえ、もう一度お試しください。（' + err.message + '）'; });
     };
