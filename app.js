@@ -3,7 +3,7 @@
   'use strict';
   var app = document.getElementById('app');
   // ?ch= などは、LIFFの転送で liff.state の中に入って届くことがあるため、両方から読む
-  var CH = 'none', PREV = '', MODE = '';
+  var CH = 'none', PREV = '', MODE = '', EV = '';
   function readParams() {
     var p = new URLSearchParams(location.search);
     var st = p.get('liff.state');
@@ -14,6 +14,7 @@
     CH = p.get('ch') || 'none';
     PREV = p.get('prev') || '';
     MODE = p.get('mode') || '';
+    EV = p.get('ev') || '';
   }
   readParams();
   var state = { idToken: '', sub: '', init: null };
@@ -60,6 +61,7 @@
     if (CH && CH !== 'none') q.push('ch=' + encodeURIComponent(CH));
     if (PREV) q.push('prev=' + encodeURIComponent(PREV));
     if (MODE) q.push('mode=' + encodeURIComponent(MODE));
+    if (EV) q.push('ev=' + encodeURIComponent(EV));
     return 'https://liff.line.me/' + window.APP_CONFIG.LIFF_ID + (q.length ? '?' + q.join('&') : '');
   }
   function renderOpenInLine() {
@@ -89,7 +91,7 @@
     state.idToken = liff.getIDToken();
     var dec = liff.getDecodedIDToken();
     state.sub = dec ? dec.sub : 'me';
-    return api('init', { ch: CH, prev: PREV, mode: MODE }).then(function (res) {
+    return api('init', { ch: CH, prev: PREV, mode: MODE, ev: EV }).then(function (res) {
       if (!res.ok) throw new Error(res.error || 'エラー');
       state.init = res;
       route();
@@ -209,7 +211,7 @@
       btn.disabled = true; btn.textContent = '送信しています…';
       friendship().then(function (ok) {
         if (!ok) { btn.disabled = false; btn.textContent = '申し込む'; return renderFriendThen(renderForm); }
-        return api('apply', { form: f, ch: CH, prev: PREV }).then(function (res) {
+        return api('apply', { form: f, ch: CH, prev: PREV, ev: EV }).then(function (res) {
           if (!res.ok) { btn.disabled = false; btn.textContent = resub ? '修正して送る' : '申し込む'; e.textContent = res.error; if (res.needFriend) renderFriendThen(renderForm); return; }
           clearDraft();
           show('<section class="card center"><div class="ok">✓</div><h1>' + (resub ? '修正を受け付けました' : 'お申込みを受け付けました') + '</h1>' +
